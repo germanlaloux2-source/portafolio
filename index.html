@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Asistente con IA para WhatsApp y páginas web a medida. Demos para probar.">
+<style>*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Germán Automatizaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: single-column landing, full-width colored bands with a centered padded wrap; interactive WhatsApp-style demo as the centerpiece. */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --surface-2:#eef2f0; --fg:#111817; --muted:#586763;
+  --border:#e1e7e4; --accent:#0e9f6e; --accent-ink:#ffffff; --accent-soft:#e6f6ef;
+  --chat-bg:#e9e0d6; --bubble-in:#ffffff; --bubble-in-ink:#111817;
+  --bubble-out:#d7f8cd; --bubble-out-ink:#0c2017; --tick:#34b7f1;
+  --shadow:0 1px 2px rgba(16,30,25,.06),0 8px 28px rgba(16,30,25,.08);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1311; --surface:#151d1a; --surface-2:#1c2521; --fg:#e9efeb; --muted:#9cb0a8;
+  --border:#263029; --accent:#2bd37e; --accent-ink:#06130d; --accent-soft:#14271e;
+  --chat-bg:#0a1310; --bubble-in:#1f2b26; --bubble-in-ink:#e9efeb;
+  --bubble-out:#12503a; --bubble-out-ink:#e7f8ee; --tick:#53bdf0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1311; --surface:#151d1a; --surface-2:#1c2521; --fg:#e9efeb; --muted:#9cb0a8;
+  --border:#263029; --accent:#2bd37e; --accent-ink:#06130d; --accent-soft:#14271e;
+  --chat-bg:#0a1310; --bubble-in:#1f2b26; --bubble-in-ink:#e9efeb;
+  --bubble-out:#12503a; --bubble-out-ink:#e7f8ee; --tick:#53bdf0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.12;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem;padding:.8rem 1.15rem;border-radius:12px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:transform .12s ease,background .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-ghost{background:transparent;color:var(--fg);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface-2)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* HERO */
+.hero{position:relative;background:
+  radial-gradient(1200px 500px at 80% -10%,var(--accent-soft),transparent 60%),
+  linear-gradient(180deg,var(--surface),var(--bg));
+  border-bottom:1px solid var(--border);
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 3.4rem);
+  padding-bottom:3.2rem;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:3rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:"Space Grotesk";font-weight:700;font-size:1.02rem}
+.brand .dot{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.theme-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:.45rem .6rem;cursor:pointer;font-size:.85rem}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:2.4rem;align-items:center}
+.hero h1{font-size:clamp(2rem,5.2vw,3.25rem);font-weight:700;margin:.9rem 0 1rem}
+.hero h1 .hl{color:var(--accent)}
+.hero p.lede{font-size:1.08rem;color:var(--muted);max-width:34ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
+.trust{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin-top:1.5rem;color:var(--muted);font-size:.9rem}
+.trust span{display:inline-flex;align-items:center;gap:.35rem}
+
+/* generic section */
+.section{padding-block:3.4rem}
+.section h2{font-size:clamp(1.5rem,3.6vw,2.1rem);font-weight:700}
+.section .sub{color:var(--muted);margin-top:.6rem;max-width:58ch}
+
+/* benefits */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow)}
+.card .ic{width:42px;height:42px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:.9rem}
+.card h3{font-size:1.05rem;margin-bottom:.35rem}
+.card p{font-size:.92rem;color:var(--muted)}
+
+/* demo */
+.demo-band{background:var(--surface-2);border-block:1px solid var(--border)}
+.demo-head{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between}
+.demo-note{margin-top:.9rem;font-size:.92rem;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:.7rem .9rem;max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 1.2rem}
+.tab{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .9rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font-weight:600;font-size:.92rem;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* phone */
+.phone{max-width:420px;margin-inline:auto;background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.wa-head{display:flex;align-items:center;gap:.7rem;background:var(--accent);color:var(--accent-ink);padding:.8rem 1rem}
+.wa-head .av{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:1.25rem}
+.wa-head .nm{font-weight:700;font-size:1rem;line-height:1.15}
+.wa-head .st{font-size:.76rem;opacity:.85}
+.wa-badge{margin-left:auto;background:rgba(0,0,0,.18);color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.08em;padding:.25rem .5rem;border-radius:6px}
+.wa-body{height:430px;overflow-y:auto;padding:1rem .85rem;background:var(--chat-bg);display:flex;flex-direction:column;gap:.45rem;scroll-behavior:smooth}
+.msg{max-width:82%;padding:.5rem .7rem;border-radius:12px;font-size:.92rem;white-space:pre-wrap;word-wrap:break-word;position:relative;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.msg .t{display:block;font-size:.64rem;opacity:.6;text-align:right;margin-top:.15rem}
+.msg.in{align-self:flex-start;background:var(--bubble-in);color:var(--bubble-in-ink);border-top-left-radius:3px}
+.msg.out{align-self:flex-end;background:var(--bubble-out);color:var(--bubble-out-ink);border-top-right-radius:3px}
+.msg.out .tick{color:var(--tick);font-weight:700}
+.typing{align-self:flex-start;background:var(--bubble-in);border-radius:12px;border-top-left-radius:3px;padding:.6rem .8rem;display:inline-flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5;animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:.9}}
+.quick{display:flex;flex-wrap:wrap;gap:.4rem;padding:.7rem .85rem;background:var(--surface);border-top:1px solid var(--border)}
+.chip{font-size:.82rem;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-weight:500}
+.chip:hover{background:var(--accent-soft)}
+.wa-input{display:flex;gap:.5rem;padding:.6rem .7rem;background:var(--surface);border-top:1px solid var(--border)}
+.wa-input input{flex:1;min-width:0;border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:999px;padding:.6rem .9rem;font-size:.9rem;font-family:inherit}
+.wa-input button{border:none;background:var(--accent);color:var(--accent-ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:grid;place-items:center;flex:none}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+.col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.3rem}
+.col.bad{border-color:color-mix(in srgb,#e5484d 40%,var(--border))}
+.col.good{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.col h3{font-size:1.02rem;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.col li{font-size:.93rem;color:var(--muted);display:flex;gap:.55rem;align-items:flex-start}
+.col li b{color:var(--fg);font-weight:600}
+.mk{flex:none;margin-top:.15rem;font-weight:700}
+.col.bad .mk{color:#e5484d}.col.good .mk{color:var(--accent)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem;position:relative}
+.step .n{counter-increment:s;font-family:"Space Grotesk";font-weight:700;font-size:1.05rem;color:var(--accent-ink);background:var(--accent);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:.8rem}
+.step .n::before{content:counter(s)}
+.step h3{font-size:1.02rem;margin-bottom:.35rem}
+.step p{font-size:.92rem;color:var(--muted)}
+
+/* contact */
+.contact-band{background:
+  radial-gradient(900px 400px at 15% 120%,var(--accent-soft),transparent 60%),var(--surface);
+  border-top:1px solid var(--border)}
+.contact-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;margin-top:1.8rem}
+.contact-list{display:flex;flex-direction:column;gap:.7rem}
+.ct{display:flex;align-items:center;gap:.8rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.75rem .9rem}
+.ct .ic{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.ct .lbl{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.ct .val{font-weight:600;font-size:.98rem;word-break:break-all}
+.ct .val a{text-decoration:none}
+.copy{margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.35rem .55rem;font-size:.75rem;cursor:pointer;flex:none}
+.copy.ok{color:var(--accent);border-color:var(--accent)}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow)}
+.price-card h3{font-size:1.1rem;margin-bottom:.8rem}
+.price-card .line{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px dashed var(--border);font-size:.95rem}
+.price-card .line:last-of-type{border-bottom:none}
+.price-card .k{color:var(--muted)}.price-card .v{font-weight:600}
+.price-card .fine{font-size:.82rem;color:var(--muted);margin-top:.8rem}
+footer{padding-block:2rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:2rem}
+  .cards{grid-template-columns:1fr 1fr}
+  .compare{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+}
+@media (max-width:480px){.cards{grid-template-columns:1fr}}
+/* web pages section */
+.webcards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2rem}
+.webcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .14s ease,border-color .14s}
+.webcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+.browser{background:var(--surface-2);border-bottom:1px solid var(--border)}
+.browser .bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .7rem}
+.browser .bar i{width:9px;height:9px;border-radius:50%;background:var(--border);flex:none}
+.browser .bar .url{margin-left:.4rem;font-size:.7rem;color:var(--muted);background:var(--bg);border-radius:6px;padding:.18rem .5rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser .thumb{height:140px}
+.browser .thumb svg{width:100%;height:100%;display:block}
+.webcard .wb{padding:1.1rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+.webcard h3{font-size:1.1rem}
+.webcard p{font-size:.9rem;color:var(--muted);flex:1}
+.webcard .open{color:var(--accent);font-weight:600;font-size:.92rem;margin-top:.3rem}
+@media (max-width:860px){.webcards{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}</style>
+</head>
+<body>
+
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="dot">G</span>Germán · Automatizaciones IA</div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar tema">Tema</button>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Asistentes IA + Páginas web · Dina Huapi, Río Negro</span>
+        <h1>Un asistente con <span class="hl">IA</span> que atiende tu WhatsApp las 24 horas</h1>
+        <p class="lede">Responde las consultas al instante, conoce tu negocio, agenda los turnos y no deja que se te escape ni un cliente. Vos recibís solo lo que de verdad necesita tu atención.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#demos">Probar un demo ↓</a>
+          <a class="btn btn-ghost" href="#contacto">Quiero uno para mi negocio</a>
+        </div>
+        <div class="trust">
+          <span>✓ Atiende solo, 24/7</span>
+          <span>✓ Habla como tu negocio</span>
+          <span>✓ También páginas web</span>
+        </div>
+      </div>
+      <div>
+        <!-- mini preview phone (static) -->
+        <div class="phone" aria-hidden="true" style="max-width:300px">
+          <div class="wa-head"><div class="av">💬</div><div><div class="nm">Tu negocio</div><div class="st">en línea</div></div></div>
+          <div class="wa-body" style="height:230px;scroll-behavior:auto">
+            <div class="msg in">Hola! ¿Atienden hoy? ¿Tenés turno a la tarde?</div>
+            <div class="msg out">¡Hola! 👋 Sí, hoy tengo lugar a las 17:30 y 18:15. ¿Cuál te queda mejor?<span class="t">16:02 <span class="tick">✓✓</span></span></div>
+            <div class="msg in">18:15 👌</div>
+            <div class="msg out">¡Listo! Te agendé para hoy 18:15. Te espero 🙌<span class="t">16:02 <span class="tick">✓✓</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- BENEFITS -->
+<section class="section"><div class="wrap">
+  <span class="eyebrow">Qué hace por vos</span>
+  <h2>Como tener una recepcionista, pero que nunca se toma franco</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <h3>Atiende 24/7</h3>
+      <p>Responde al toque a cualquier hora, incluso de madrugada o cuando estás trabajando.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 0-4 4 3 3 0 0 0-1 5 3 3 0 0 0 2 5 3 3 0 0 0 6 0 3 3 0 0 0 2-5 3 3 0 0 0-1-5 4 4 0 0 0-4-4Z"/><path d="M12 7v13"/></svg></div>
+      <h3>Conoce tu negocio</h3>
+      <p>Sabe tus servicios, precios, horarios y cómo llegar. Contesta como lo harías vos.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 14l2 2 4-4"/></svg></div>
+      <h3>Agenda turnos</h3>
+      <p>Toma reservas y turnos, recuerda a cada cliente y evita que se te pisen los horarios.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z"/></svg></div>
+      <h3>Te pasa lo importante</h3>
+      <p>Resuelve solo lo de siempre y te deriva únicamente los mensajes que necesitan tu atención.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- DEMOS -->
+<section class="section demo-band" id="demos"><div class="wrap">
+  <div class="demo-head">
+    <div>
+      <span class="eyebrow">Demos · Probalos vos</span>
+      <h2>Mirá cómo atiende el asistente</h2>
+    </div>
+  </div>
+  <p class="demo-note">Estos son <b>ejemplos de muestra</b> con negocios inventados, para que veas cómo responde. Tocá una pregunta sugerida o escribí la tuya 👇 &nbsp;Cuando trabajamos juntos, lo dejo cargado 100% con la info real de tu negocio.</p>
+
+  <div class="tabs" role="tablist" aria-label="Elegí un rubro">
+    <button class="tab" role="tab" aria-selected="true" data-demo="cabana">🏡 Cabañas</button>
+    <button class="tab" role="tab" aria-selected="false" data-demo="barberia">💈 Barbería</button>
+    <button class="tab" role="tab" aria-selected="false" data-demo="unas">💅 Estudio de uñas</button>
+  </div>
+
+  <div class="phone">
+    <div class="wa-head">
+      <div class="av" id="waAv">🏡</div>
+      <div><div class="nm" id="waName">Cabañas Las Araucarias</div><div class="st" id="waTag">en línea · asistente IA</div></div>
+      <span class="wa-badge">DEMO</span>
+    </div>
+    <div class="wa-body" id="waBody" aria-live="polite"></div>
+    <div class="quick" id="waQuick"></div>
+    <form class="wa-input" id="waForm" autocomplete="off">
+      <label class="sr" for="waInput">Escribí un mensaje</label>
+      <input id="waInput" placeholder="Escribí una consulta…">
+      <button type="submit" aria-label="Enviar">➤</button>
+    </form>
+  </div>
+</div></section>
+
+<!-- WEB PAGES -->
+<section class="section" id="webs"><div class="wrap">
+  <span class="eyebrow">También hago páginas web</span>
+  <h2>¿Preferís una página web completa? También te la armo</h2>
+  <p class="sub">Sitios rápidos y con tu marca, pensados para que el cliente reserve o te encuentre fácil. Tocá "Ver demo" y probalos como si fueras un cliente.</p>
+  <div class="webcards">
+    <a class="webcard" href="demo-turnos.html" target="_blank" rel="noopener">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">studio-lumen.com/turnos</span></div>
+        <div class="thumb"><svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="140" fill="var(--accent-soft)"/><rect x="24" y="20" width="150" height="14" rx="7" fill="var(--accent)"/><rect x="24" y="48" width="352" height="30" rx="8" fill="var(--surface)"/><rect x="24" y="86" width="352" height="30" rx="8" fill="var(--surface)"/><rect x="300" y="55" width="60" height="16" rx="6" fill="var(--accent)"/><rect x="300" y="93" width="60" height="16" rx="6" fill="var(--accent)" opacity=".45"/></svg></div>
+      </div>
+      <div class="wb"><h3>Página de turnos online</h3><p>El cliente elige servicio, día y horario, y reserva solo. Ideal para peluquerías, estética, barberías y salud.</p><span class="open">Ver demo →</span></div>
+    </a>
+    <a class="webcard" href="demo-cabana.html" target="_blank" rel="noopener">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">lasaraucarias.com.ar</span></div>
+        <div class="thumb"><svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="140" fill="var(--accent-soft)"/><path d="M0 140 L110 52 L190 108 L270 60 L400 140 Z" fill="var(--accent)" opacity=".75"/><circle cx="330" cy="40" r="20" fill="#f2c15b"/><rect y="120" width="400" height="20" fill="var(--accent)"/></svg></div>
+      </div>
+      <div class="wb"><h3>Landing para alojamiento</h3><p>Una web linda para tu cabaña o complejo: fotos, servicios, ubicación y consulta de disponibilidad.</p><span class="open">Ver demo →</span></div>
+    </a>
+    <a class="webcard" href="https://studio-milan.vercel.app/" target="_blank" rel="noopener">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">studio-milan.vercel.app</span></div>
+        <div class="thumb"><svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="140" fill="var(--surface-2)"/><circle cx="58" cy="44" r="20" fill="var(--accent)"/><rect x="92" y="34" width="180" height="12" rx="6" fill="var(--fg)" opacity=".45"/><rect x="92" y="54" width="120" height="9" rx="4" fill="var(--muted)" opacity=".5"/><rect x="40" y="92" width="100" height="26" rx="8" fill="var(--accent)"/><rect x="152" y="92" width="100" height="26" rx="8" fill="var(--border)"/><rect x="264" y="92" width="96" height="26" rx="8" fill="var(--border)"/></svg></div>
+      </div>
+      <div class="wb"><h3>Proyecto real · Studio Milan</h3><p>Una reserva de turnos que ya tengo publicada y funcionando. Miralo en vivo.</p><span class="open">Ver en vivo →</span></div>
+    </a>
+  </div>
+  <p class="demo-note" style="margin-top:1.5rem">Los dos primeros son <b>demos de muestra</b> (negocios inventados). El tercero es un proyecto real ya publicado. Todo lo adapto a tu marca, colores e información.</p>
+</div></section>
+
+<!-- COMPARE -->
+<section class="section"><div class="wrap">
+  <span class="eyebrow">Por qué conviene</span>
+  <h2>La diferencia la ves en los clientes que no se te escapan</h2>
+  <div class="compare">
+    <div class="col bad">
+      <h3>😮‍💨 Sin asistente</h3>
+      <ul>
+        <li><span class="mk">✕</span><span>Mensajes que llegan a la madrugada y <b>contestás tarde</b> (o se pierden).</span></li>
+        <li><span class="mk">✕</span><span>Clientes que preguntan precio y, si no respondés rápido, <b>se van a otro</b>.</span></li>
+        <li><span class="mk">✕</span><span>Vivís <b>arriba del teléfono</b> repitiendo lo mismo todo el día.</span></li>
+        <li><span class="mk">✕</span><span>Turnos que se pisan o se olvidan.</span></li>
+      </ul>
+    </div>
+    <div class="col good">
+      <h3>⚡ Con el asistente IA</h3>
+      <ul>
+        <li><span class="mk">✓</span><span>Cada consulta <b>respondida al instante</b>, a cualquier hora.</span></li>
+        <li><span class="mk">✓</span><span>Precios, horarios y disponibilidad <b>siempre a mano</b>.</span></li>
+        <li><span class="mk">✓</span><span>Te llega <b>solo lo importante</b>; el resto lo resuelve solo.</span></li>
+        <li><span class="mk">✓</span><span>Toma turnos y <b>recuerda a cada cliente</b>.</span></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- STEPS -->
+<section class="section demo-band"><div class="wrap">
+  <span class="eyebrow">Cómo lo implemento</span>
+  <h2>En 3 pasos lo tenés andando</h2>
+  <div class="steps">
+    <div class="step"><div class="n"></div><h3>Me contás de tu negocio</h3><p>Charlamos 10 minutos: qué ofrecés, precios, horarios y cómo te gusta atender.</p></div>
+    <div class="step"><div class="n"></div><h3>Lo armo y lo entreno</h3><p>Configuro el asistente con toda tu info y tu forma de hablar. Lo probamos juntos.</p></div>
+    <div class="step"><div class="n"></div><h3>Queda en tu WhatsApp</h3><p>Empieza a atender solo. Yo te doy soporte y lo voy ajustando con el uso.</p></div>
+  </div>
+</div></section>
+
+<!-- CONTACT -->
+<section class="section contact-band" id="contacto"><div class="wrap">
+  <span class="eyebrow">Hablemos</span>
+  <h2>¿Lo querés para tu negocio?</h2>
+  <p class="sub">Escribime sin compromiso y te muestro cómo quedaría para vos. Trabajo con negocios de toda la Patagonia.</p>
+  <div class="contact-grid">
+    <div class="contact-list">
+      <div class="ct">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-1.7-.7-3.9-2.9-4.6-4.6-.2-.6-.2-1.2-.1-1.6.1-.5.6-1.5 1.2-1.7.2-.1.5 0 .6.3l.7 1.6c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.4.8 1.2 1.6 2 2 .1.1.3.1.4 0l.5-.4c.1-.1.3-.2.5-.1l1.6.7c.3.1.4.4.3.6Z"/></svg></div>
+        <div><div class="lbl">WhatsApp</div><div class="val"><a href="https://wa.me/5492944958877" target="_blank" rel="noopener">2944 95 88 77</a></div></div>
+        <button class="copy" type="button" data-copy="2944958877">Copiar</button>
+      </div>
+      <div class="ct">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+        <div><div class="lbl">Instagram</div><div class="val"><a href="https://instagram.com/german.automatizaciones" target="_blank" rel="noopener">@german.automatizaciones</a></div></div>
+        <button class="copy" type="button" data-copy="@german.automatizaciones">Copiar</button>
+      </div>
+      <div class="ct">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <div><div class="lbl">Mail</div><div class="val">germanlaloux2@gmail.com</div></div>
+        <button class="copy" type="button" data-copy="germanlaloux2@gmail.com">Copiar</button>
+      </div>
+    </div>
+    <div class="price-card">
+      <h3>Cómo es el servicio</h3>
+      <div class="line"><span class="k">Instalación</span><span class="v">Pago único inicial</span></div>
+      <div class="line"><span class="k">Abono mensual</span><span class="v">Funcionamiento + soporte</span></div>
+      <div class="line"><span class="k">Adaptado a</span><span class="v">Tu negocio, 100%</span></div>
+      <p class="fine">Te paso los valores según tu rubro y volumen de consultas. Primeros clientes con precio especial de lanzamiento.</p>
+      <a class="btn btn-primary" style="margin-top:1rem;width:100%;justify-content:center" href="https://wa.me/5492944958877" target="_blank" rel="noopener">Escribirme por WhatsApp</a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Germán · Automatizaciones con IA · Dina Huapi, Río Negro 🇦🇷 — Asistentes de IA para WhatsApp</div></footer>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- theme toggle ---------- */
+  var root=document.documentElement, tb=document.getElementById('themeBtn');
+  function cur(){var a=root.getAttribute('data-theme');if(a)return a;return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
+  try{var sv=localStorage.getItem('gia-theme');if(sv)root.setAttribute('data-theme',sv);}catch(e){}
+  tb.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('gia-theme',n);}catch(e){}});
+
+  /* ---------- demo data ---------- */
+  var norm=function(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');};
+  var DEMOS={
+    cabana:{av:'🏡',name:'Cabañas Las Araucarias',tag:'en línea · asistente IA',
+      intro:'¡Hola! 👋 Soy el asistente de Cabañas Las Araucarias. Te ayudo con disponibilidad, precios, cómo llegar y lo que necesites. ¿En qué te doy una mano?',
+      quick:[
+        {q:'¿Tienen disponibilidad este finde?',a:'¡Sí! 🙌 Para este fin de semana nos quedan la cabaña para 4 y la de 6 personas. ¿Para cuántas personas y qué noches lo necesitás?'},
+        {q:'¿Cuánto sale por noche?',a:'Los valores de temporada son:\n• Cabaña 2 pax — $45.000/noche\n• Cabaña 4 pax — $68.000/noche\n• Cabaña 6 pax — $92.000/noche\nIncluyen desayuno y cochera 😊 ¿Te reservo alguna?'},
+        {q:'¿Qué incluye?',a:'Todas vienen con ropa blanca y toallas, cocina equipada, wifi, calefacción, desayuno y cochera techada. Las de 4 y 6 además tienen parrilla propia 🔥'},
+        {q:'¿Cómo llego?',a:'Estamos a 12 km del centro, camino al cerro 📍 Cuando confirmes te paso la ubicación exacta y una referencia fácil. ¿Venís en auto?'},
+        {q:'Quiero reservar',a:'¡Genial! 🎉 Para dejártela tomada necesito: nombre, fechas de entrada y salida y cantidad de personas. Con eso te paso los datos para la seña.'}
+      ],
+      kw:[
+        {m:['dispon','finde','fin de semana','lugar','libre','fecha'],a:'Contame las fechas y cuántas personas y te digo al toque qué cabaña nos queda libre 😊'},
+        {m:['precio','sale','cuesta','valor','cuanto','$'],a:'Los valores van de $45.000 (2 pax) a $92.000 (6 pax) la noche, con desayuno y cochera. ¿Para cuántas personas sería?'},
+        {m:['incluye','desayuno','wifi','cochera','parrilla','mascota','perro'],a:'Incluyen ropa blanca, cocina equipada, wifi, calefacción, desayuno y cochera. Las más grandes tienen parrilla. Si venís con mascota avisame y lo coordino 🐶'},
+        {m:['llegar','direccion','ubicacion','donde','como se llega','mapa'],a:'Estamos a 12 km del centro camino al cerro 📍 Al confirmar te mando la ubicación exacta.'},
+        {m:['reserv','seña','sena','tomar','quiero'],a:'¡Buenísimo! Pasame nombre, fechas y cantidad de personas y te dejo la reserva tomada 🎉'},
+        {m:['factura','problema','queja','reclamo','especial'],a:'Eso se lo paso directo a Germán, el dueño, que te responde a la brevedad 🙌 ¿Algo más en lo que te ayude mientras tanto?'}
+      ]},
+    barberia:{av:'💈',name:'Barbería Nómade',tag:'en línea · asistente IA',
+      intro:'¡Buenas! 💈 Soy el asistente de Barbería Nómade. Te saco turno, te paso precios o lo que necesites. ¿Qué andás buscando?',
+      quick:[
+        {q:'¿Tenés turno para hoy?',a:'¡Sí! Para hoy me quedan 17:30 y 18:15 🙌 ¿Cuál te sirve? Decime tu nombre y te lo agendo.'},
+        {q:'¿Cuánto sale el corte?',a:'Precios:\n• Corte — $8.000\n• Corte + barba — $11.000\n• Barba sola — $5.000\n• Corte niño — $6.500\n¿Querés que te saque turno? 💈'},
+        {q:'¿Qué horarios tienen?',a:'Atendemos de martes a sábado, de 10 a 20 hs. Los lunes cerramos 👌'},
+        {q:'¿Dónde están?',a:'Estamos en pleno centro, a una cuadra de la peatonal. Te paso la ubicación exacta cuando agendes 📍'},
+        {q:'Quiero sacar turno',a:'¡De una! Decime día, horario que te quede cómodo y tu nombre, y te lo dejo agendado ✂️'}
+      ],
+      kw:[
+        {m:['turno','hoy','manana','mañana','cuando','disponible','agenda'],a:'Decime qué día y a qué hora te queda bien y te agendo. Para hoy tengo 17:30 y 18:15 ✂️'},
+        {m:['precio','sale','cuesta','valor','corte','barba','cuanto'],a:'Corte $8.000, corte + barba $11.000, barba $5.000. ¿Te saco turno?'},
+        {m:['horario','abren','abierto','cierran','lunes','sabado'],a:'Martes a sábado de 10 a 20 hs. Lunes cerrado 👌'},
+        {m:['donde','direccion','ubicacion','llegar','mapa'],a:'En pleno centro, a una cuadra de la peatonal 📍 Te paso la ubicación al agendar.'},
+        {m:['factura','problema','queja','reclamo','especial'],a:'Eso se lo paso directo a Germán, el dueño, que te contesta enseguida 🙌'}
+      ]},
+    unas:{av:'💅',name:'Aura Nails Studio',tag:'en línea · asistente IA',
+      intro:'¡Hola, hermosa! 💅 Soy el asistente de Aura Nails Studio. Te ayudo con turnos, servicios y precios. ¿Qué te gustaría hacerte?',
+      quick:[
+        {q:'¿Qué servicios hacen?',a:'Hacemos:\n• Kapping / esculpidas\n• Semipermanente\n• Soft gel\n• Retiro + manicuría\n• Pies\n¿Querés que te pase precios o te saque turno? 💅'},
+        {q:'¿Cuánto sale el semipermanente?',a:'Semipermanente $9.500, esculpidas desde $14.000 y soft gel $12.000. El diseño simple va incluido ✨ ¿Te agendo?'},
+        {q:'¿Tenés turno esta semana?',a:'¡Sí! Esta semana tengo jueves 16 hs y viernes 11 hs 🙌 ¿Alguno te sirve? Pasame tu nombre y te lo guardo.'},
+        {q:'¿Cuánto dura?',a:'El semipermanente dura 3 semanas lindo y las esculpidas hasta 4. Te recuerdo cuando toque el retoque 💖'},
+        {q:'Quiero turno',a:'¡Genial! Decime qué servicio querés, día y horario, y tu nombre, y te lo dejo agendado ✨'}
+      ],
+      kw:[
+        {m:['servicio','hacen','kapping','esculpi','soft','gel','pies','manicur'],a:'Hacemos kapping, esculpidas, semipermanente, soft gel y pies 💅 ¿Te paso precios o te agendo?'},
+        {m:['precio','sale','cuesta','valor','semi','cuanto'],a:'Semipermanente $9.500, esculpidas desde $14.000, soft gel $12.000 ✨ ¿Te saco turno?'},
+        {m:['turno','hoy','semana','cuando','disponible','agenda','manana','mañana'],a:'Esta semana tengo jueves 16 hs y viernes 11 hs 🙌 ¿Cuál te sirve?'},
+        {m:['dura','duracion','retoque','mantenimiento'],a:'El semi dura 3 semanas y las esculpidas hasta 4. Te aviso cuando toque el retoque 💖'},
+        {m:['donde','direccion','ubicacion','llegar'],a:'Estamos en el centro, te paso la ubicación exacta cuando agendemos 📍'},
+        {m:['factura','problema','queja','reclamo','especial'],a:'Eso se lo paso directo a Germán, que te responde a la brevedad 🙌'}
+      ]}
+  };
+
+  var body=document.getElementById('waBody'),quick=document.getElementById('waQuick'),
+      form=document.getElementById('waForm'),input=document.getElementById('waInput'),
+      avEl=document.getElementById('waAv'),nameEl=document.getElementById('waName'),tagEl=document.getElementById('waTag');
+  var active='cabana', busy=false, logs={};
+
+  function now(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function scrollDown(){body.scrollTop=body.scrollHeight;}
+  function addMsg(text,who){
+    var m=document.createElement('div');m.className='msg '+who;
+    m.appendChild(document.createTextNode(text));
+    var t=document.createElement('span');t.className='t';
+    t.textContent=now()+(who==='out'?' ':'');
+    if(who==='out'){var tk=document.createElement('span');tk.className='tick';tk.textContent='✓✓';t.appendChild(tk);}
+    m.appendChild(t);body.appendChild(m);scrollDown();
+    logs[active].push({text:text,who:who});
+  }
+  function typing(cb){
+    busy=true;
+    var t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';
+    body.appendChild(t);scrollDown();
+    var delay=600+Math.min(1400,(''+cb.len).length*20);
+    setTimeout(function(){t.remove();cb.fn();busy=false;scrollDown();},900);
+  }
+  function botSay(text){ typing({len:text,fn:function(){addMsg(text,'in');}}); }
+
+  function answerFor(txt){
+    var d=DEMOS[active], n=norm(txt);
+    // match a quick question verbatim-ish
+    for(var i=0;i<d.quick.length;i++){ if(norm(d.quick[i].q)===n) return d.quick[i].a; }
+    for(var k=0;k<d.kw.length;k++){
+      for(var j=0;j<d.kw[k].m.length;j++){ if(n.indexOf(d.kw[k].m[j])>=0) return d.kw[k].a; }
+    }
+    // greeting
+    if(/\b(hola|buenas|buen dia|buenas tardes|hey|holaa)\b/.test(n)) return d.intro;
+    if(/(gracias|genial|perfecto|dale|ok|buenisimo)/.test(n)) return '¡De nada! 😊 Cualquier otra cosa que necesites, acá estoy. ¿Querés que te saque un turno / te reserve?';
+    return 'Buena pregunta 😊 Eso lo coordino con el dueño así te doy la info exacta, pero contame un poco más y te ayudo en lo que pueda. ¿Querés saber precios, horarios o sacar un turno?';
+  }
+
+  function renderQuick(){
+    quick.innerHTML='';
+    DEMOS[active].quick.forEach(function(it){
+      var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=it.q;
+      b.addEventListener('click',function(){ if(busy)return; send(it.q); });
+      quick.appendChild(b);
+    });
+  }
+  function send(txt){
+    if(busy||!txt.trim())return;
+    addMsg(txt,'out');
+    var a=answerFor(txt);
+    botSay(a);
+  }
+  function renderLog(){
+    body.innerHTML='';
+    logs[active].forEach(function(m){
+      var el=document.createElement('div');el.className='msg '+m.who;
+      el.appendChild(document.createTextNode(m.text));
+      var t=document.createElement('span');t.className='t';t.textContent=now();
+      if(m.who==='out'){var tk=document.createElement('span');tk.className='tick';tk.textContent=' ✓✓';t.appendChild(tk);}
+      el.appendChild(t);body.appendChild(el);
+    });
+    scrollDown();
+  }
+  function switchDemo(key){
+    active=key;var d=DEMOS[key];
+    avEl.textContent=d.av;nameEl.textContent=d.name;tagEl.textContent=d.tag;
+    if(!logs[key]){logs[key]=[];}
+    renderQuick();
+    if(logs[key].length===0){ renderLog(); busy=false; botSay(d.intro); }
+    else { renderLog(); }
+  }
+
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected','false');});
+      tab.setAttribute('aria-selected','true');
+      switchDemo(tab.getAttribute('data-demo'));
+    });
+  });
+  form.addEventListener('submit',function(e){e.preventDefault();var v=input.value;input.value='';send(v);});
+
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-copy'),done=function(){var o=btn.textContent;btn.textContent='¡Copiado!';btn.classList.add('ok');setTimeout(function(){btn.textContent=o;btn.classList.remove('ok');},1500);};
+      try{navigator.clipboard.writeText(txt).then(done,function(){fallback(txt,done);});}catch(e){fallback(txt,done);}
+    });
+  });
+  function fallback(txt,done){try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}catch(e){}}
+
+  /* boot */
+  logs['cabana']=[];
+  switchDemo('cabana');
+})();
+</script>
+
+</body>
+</html>
